@@ -83,5 +83,39 @@ public class UbicacionesService : IUbicacionesService
         await _context.SaveChangesAsync();
         return true;
     }
+
+    public async Task<int> DeleteGroupAsync(string sede, string? local = null, string? departamento = null)
+    {
+        var s = sede.Trim().ToLower();
+        var query = _context.Ubicaciones.Where(u => u.Sede.ToLower() == s);
+
+        if (!string.IsNullOrWhiteSpace(local))
+        {
+            var l = local.Trim().ToLower();
+            query = query.Where(u => ((u.Local ?? "Principal").ToLower()) == l);
+        }
+
+        if (!string.IsNullOrWhiteSpace(departamento))
+        {
+            var d = departamento.Trim().ToLower();
+            query = query.Where(u => u.Departamento.ToLower() == d);
+        }
+
+        var items = await query.ToListAsync();
+        if (items.Count == 0) return 0;
+
+        var ids = items.Select(x => x.Id).ToList();
+
+        // Limpiar referencias FK antes de eliminar
+        var activosRef = await _context.Activos.Where(a => a.UbicacionId.HasValue && ids.Contains(a.UbicacionId.Value)).ToListAsync();
+        foreach (var a in activosRef) a.UbicacionId = null;
+
+        var ipsRef = await _context.DireccionesIP.Where(ip => ip.UbicacionId.HasValue && ids.Contains(ip.UbicacionId.Value)).ToListAsync();
+        foreach (var ip in ipsRef) ip.UbicacionId = null;
+
+        _context.Ubicaciones.RemoveRange(items);
+        await _context.SaveChangesAsync();
+        return items.Count;
+    }
 }
 

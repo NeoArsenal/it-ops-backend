@@ -101,6 +101,17 @@ public class UbicacionesController : ControllerBase
     }
 
     [Authorize]
+    [HttpDelete("grupo")]
+    public async Task<IActionResult> DeleteGroup([FromQuery] string sede, [FromQuery] string? local = null, [FromQuery] string? departamento = null)
+    {
+        if (string.IsNullOrWhiteSpace(sede))
+            return BadRequest(new { message = "La sede es obligatoria." });
+
+        var count = await _ubicacionesService.DeleteGroupAsync(sede, local, departamento);
+        return Ok(new { success = true, deleted = count, message = $"Se eliminaron {count} ubicaciones." });
+    }
+
+    [Authorize]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(Guid id)
     {

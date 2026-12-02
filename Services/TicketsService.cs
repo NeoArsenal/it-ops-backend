@@ -346,7 +346,7 @@ public class TicketsService : ITicketsService
 
         if (sedesSet.Count == 0)
         {
-            sedesSet.Add("Clínica");
+            sedesSet.Add("San Isidro");
             sedesSet.Add("Tower 1");
         }
         var sedesDisponibles = sedesSet.OrderBy(s => s).ToList();
