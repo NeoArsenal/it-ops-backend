@@ -36,11 +36,23 @@ public class Activo
     [Column("sede")]
     public string? Sede { get; set; }
 
+    [Column("local")]
+    public string? Local { get; set; }
+
     [Column("departamento")]
     public string? Departamento { get; set; }
 
     [Column("ubicacion")]
     public string? UbicacionTexto { get; set; }
+
+    [Column("ipPrincipal")]
+    public string? IpPrincipal { get; set; }
+
+    [Column("ipSecundaria")]
+    public string? IpSecundaria { get; set; }
+
+    [Column("macAddress")]
+    public string? MacAddress { get; set; }
 
     [Column("ubicacion_id")]
     public Guid? UbicacionId { get; set; }

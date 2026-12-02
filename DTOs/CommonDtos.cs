@@ -94,9 +94,13 @@ public class CreateActivoDto
     public string? NumeroSerie { get; set; }
     public string? CodigoFactura { get; set; }
     public string? Sede { get; set; }
+    public string? Local { get; set; }
     public string? Departamento { get; set; }
     public string? Ubicacion { get; set; }
     public Guid? UbicacionId { get; set; }
+    public string? IpPrincipal { get; set; }
+    public string? IpSecundaria { get; set; }
+    public string? MacAddress { get; set; }
     public string? Responsable { get; set; }
     public string? ResponsableNombre { get; set; }
     public string? Observaciones { get; set; }
@@ -120,9 +124,13 @@ public class UpdateActivoDto
     public string? NumeroSerie { get; set; }
     public string? CodigoFactura { get; set; }
     public string? Sede { get; set; }
+    public string? Local { get; set; }
     public string? Departamento { get; set; }
     public string? Ubicacion { get; set; }
     public Guid? UbicacionId { get; set; }
+    public string? IpPrincipal { get; set; }
+    public string? IpSecundaria { get; set; }
+    public string? MacAddress { get; set; }
     public string? Responsable { get; set; }
     public string? ResponsableNombre { get; set; }
     public string? Observaciones { get; set; }
@@ -143,8 +151,56 @@ public class CreateIntervencionDto
 public class CreateUbicacionDto
 {
     public string Sede { get; set; } = string.Empty;
+    public string? Local { get; set; } = "Principal";
     public string Departamento { get; set; } = string.Empty;
     public string Area { get; set; } = string.Empty;
+    public string? CodigoEstacion { get; set; }
+}
+
+public class UpdateUbicacionDto
+{
+    public string? Sede { get; set; }
+    public string? Local { get; set; }
+    public string? Departamento { get; set; }
+    public string? Area { get; set; }
+    public string? CodigoEstacion { get; set; }
+}
+
+public class CreateEstacionSesionDto
+{
+    public Guid? UbicacionId { get; set; }
+    public string Sede { get; set; } = string.Empty;
+    public string? Local { get; set; }
+    public string? Departamento { get; set; }
+    public string? Estacion { get; set; }
+    public Guid? ActivoId { get; set; }
+    public string PersonaNombre { get; set; } = string.Empty;
+    public string? UsuarioSistema { get; set; }
+    public string? Correo { get; set; }
+    public string? Password { get; set; }
+    public string? IpAsignada { get; set; }
+    public string? Anexo { get; set; }
+    public string? Observaciones { get; set; }
+    public bool? Activa { get; set; } = true;
+}
+
+public class UpdateEstacionSesionDto
+{
+    public Guid? UbicacionId { get; set; }
+    public string? Sede { get; set; }
+    public string? Local { get; set; }
+    public string? Departamento { get; set; }
+    public string? Estacion { get; set; }
+    public Guid? ActivoId { get; set; }
+    public bool? ClearActivoId { get; set; }
+    public string? PersonaNombre { get; set; }
+    public string? UsuarioSistema { get; set; }
+    public string? Correo { get; set; }
+    public string? Password { get; set; }
+    public string? IpAsignada { get; set; }
+    public string? Anexo { get; set; }
+    public string? Observaciones { get; set; }
+    public bool? Activa { get; set; }
 }
 
 public class VerifyAccessDto

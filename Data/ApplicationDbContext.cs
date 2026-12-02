@@ -27,6 +27,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<DispositivoRed> DispositivosRed { get; set; }
     public DbSet<DireccionIP> DireccionesIP { get; set; }
     public DbSet<PushSubscription> PushSubscriptions { get; set; }
+    public DbSet<EstacionSesion> EstacionSesiones { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

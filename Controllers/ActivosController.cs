@@ -59,8 +59,12 @@ public class ActivosController : ControllerBase
             NumeroSerie = dto.NumeroSerie,
             CodigoFactura = dto.CodigoFactura,
             Sede = dto.Sede,
+            Local = dto.Local,
             Departamento = dto.Departamento,
             Ubicacion = dto.Ubicacion,
+            IpPrincipal = dto.IpPrincipal,
+            IpSecundaria = dto.IpSecundaria,
+            MacAddress = dto.MacAddress,
             Responsable = dto.Responsable ?? dto.ResponsableNombre,
             Observaciones = dto.Observaciones,
             UbicacionId = dto.UbicacionId,
@@ -99,9 +103,13 @@ public class ActivosController : ControllerBase
             if (dto.NumeroSerie != null) a.NumeroSerie = dto.NumeroSerie;
             if (dto.CodigoFactura != null) a.CodigoFactura = dto.CodigoFactura;
             if (dto.Sede != null) a.Sede = dto.Sede;
+            if (dto.Local != null) a.Local = dto.Local;
             if (dto.Departamento != null) a.Departamento = dto.Departamento;
             if (dto.Ubicacion != null) a.Ubicacion = dto.Ubicacion;
             if (dto.UbicacionId.HasValue) a.UbicacionId = dto.UbicacionId;
+            if (dto.IpPrincipal != null) a.IpPrincipal = dto.IpPrincipal;
+            if (dto.IpSecundaria != null) a.IpSecundaria = dto.IpSecundaria;
+            if (dto.MacAddress != null) a.MacAddress = dto.MacAddress;
             if (dto.Responsable != null) a.Responsable = dto.Responsable;
             if (dto.ResponsableNombre != null) a.Responsable = dto.ResponsableNombre;
             if (dto.Observaciones != null) a.Observaciones = dto.Observaciones;

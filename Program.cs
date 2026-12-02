@@ -55,6 +55,8 @@ builder.Services.AddScoped<IGamificacionService, GamificacionService>();
 builder.Services.AddScoped<IAcademiaService, AcademiaService>();
 builder.Services.AddScoped<IRedService, RedService>();
 builder.Services.AddScoped<IGuiasService, GuiasService>();
+builder.Services.AddSingleton<CredentialCipherService>();
+builder.Services.AddScoped<ISesionesService, SesionesService>();
 builder.Services.AddScoped<IPushNotificationService, PushNotificationService>();
 
 // 3. WebSockets en Tiempo Real (SignalR)
@@ -316,7 +318,34 @@ using (var scope = app.Services.CreateScope())
             ALTER TABLE tickets ADD COLUMN IF NOT EXISTS categoria VARCHAR(50) DEFAULT 'GENERAL';
             ALTER TABLE activos ADD COLUMN IF NOT EXISTS ""fechaIngreso"" TIMESTAMP WITH TIME ZONE;
             ALTER TABLE activos ADD COLUMN IF NOT EXISTS ""fechaBaja"" TIMESTAMP WITH TIME ZONE;
+            ALTER TABLE activos ADD COLUMN IF NOT EXISTS local VARCHAR(100);
+            ALTER TABLE activos ADD COLUMN IF NOT EXISTS ""ipPrincipal"" VARCHAR(50);
+            ALTER TABLE activos ADD COLUMN IF NOT EXISTS ""ipSecundaria"" VARCHAR(50);
+            ALTER TABLE activos ADD COLUMN IF NOT EXISTS ""macAddress"" VARCHAR(50);
+            ALTER TABLE ubicaciones ADD COLUMN IF NOT EXISTS local VARCHAR(100) DEFAULT 'Principal';
+            ALTER TABLE ubicaciones ADD COLUMN IF NOT EXISTS ""codigoEstacion"" VARCHAR(30);
             UPDATE activos SET ""fechaIngreso"" = ""fechaRegistro"" WHERE ""fechaIngreso"" IS NULL;
+            UPDATE ubicaciones SET local = 'Principal' WHERE local IS NULL OR local = '';
+            CREATE TABLE IF NOT EXISTS estacion_sesiones (
+                id UUID PRIMARY KEY,
+                ""ubicacionId"" UUID NULL,
+                sede VARCHAR(120) NOT NULL,
+                local VARCHAR(100) NULL,
+                departamento VARCHAR(120) NULL,
+                estacion VARCHAR(150) NULL,
+                ""activoId"" UUID NULL REFERENCES activos(id) ON DELETE SET NULL,
+                ""personaNombre"" VARCHAR(150) NOT NULL,
+                ""usuarioSistema"" VARCHAR(120) NULL,
+                correo VARCHAR(150) NULL,
+                ""passwordCifrada"" TEXT NULL,
+                ""ipAsignada"" VARCHAR(50) NULL,
+                anexo VARCHAR(50) NULL,
+                observaciones TEXT NULL,
+                activa BOOLEAN NOT NULL DEFAULT TRUE,
+                ""registradoPorId"" UUID NULL,
+                ""creadoEn"" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+                ""actualizadoEn"" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
+            );
         ");
     }
     catch (Exception ex)

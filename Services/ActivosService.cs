@@ -64,7 +64,10 @@ public class ActivosService : IActivosService
             if (ubi != null)
             {
                 activo.Sede = ubi.Sede;
+                activo.Local = ubi.Local;
                 activo.Departamento = ubi.Departamento;
+                if (string.IsNullOrWhiteSpace(activo.UbicacionTexto))
+                    activo.UbicacionTexto = ubi.Area;
             }
         }
 
@@ -76,8 +79,9 @@ public class ActivosService : IActivosService
         if (!string.IsNullOrWhiteSpace(desc)) detalle.Append($" ({desc})");
         detalle.Append('.');
         detalle.Append($"\nEstado inicial: {activo.Estado}");
-        var ubicacionInicial = FormatUbicacion(activo.Sede, activo.Departamento, activo.UbicacionTexto);
+        var ubicacionInicial = FormatUbicacion(activo.Sede, activo.Local, activo.Departamento, activo.UbicacionTexto);
         detalle.Append($"\nUbicación: {ubicacionInicial}");
+        if (!string.IsNullOrWhiteSpace(activo.IpPrincipal)) detalle.Append($"\nIP Principal: {activo.IpPrincipal}");
         if (!string.IsNullOrWhiteSpace(activo.Responsable)) detalle.Append($"\nResponsable: {activo.Responsable}");
         if (activo.FechaIngreso.HasValue) detalle.Append($"\nFecha de ingreso: {activo.FechaIngreso.Value:dd/MM/yyyy}");
 
@@ -170,12 +174,14 @@ public class ActivosService : IActivosService
 
     private record Snapshot(
         string Codigo, string Tipo, string Estado, string? Marca, string? Modelo,
-        string? NumeroSerie, string? CodigoFactura, string? Sede, string? Departamento,
-        string? Ubicacion, string? Responsable, string? Observaciones, DateTime? FechaIngreso, DateTime? FechaBaja)
+        string? NumeroSerie, string? CodigoFactura, string? Sede, string? Local, string? Departamento,
+        string? Ubicacion, string? IpPrincipal, string? IpSecundaria, string? MacAddress,
+        string? Responsable, string? Observaciones, DateTime? FechaIngreso, DateTime? FechaBaja)
     {
         public static Snapshot From(Activo a) => new(
             a.Codigo, a.Tipo, a.Estado, a.Marca, a.Modelo, a.NumeroSerie, a.CodigoFactura,
-            a.Sede, a.Departamento, a.UbicacionTexto, a.Responsable, a.Observaciones, a.FechaIngreso, a.FechaBaja);
+            a.Sede, a.Local, a.Departamento, a.UbicacionTexto, a.IpPrincipal, a.IpSecundaria, a.MacAddress,
+            a.Responsable, a.Observaciones, a.FechaIngreso, a.FechaBaja);
     }
 
     private static bool Changed(string? a, string? b) =>
@@ -183,9 +189,9 @@ public class ActivosService : IActivosService
 
     private static string Show(string? v) => string.IsNullOrWhiteSpace(v) ? "—" : v.Trim();
 
-    private static string FormatUbicacion(string? sede, string? depto, string? ubic)
+    private static string FormatUbicacion(string? sede, string? local, string? depto, string? ubic)
     {
-        var parts = new[] { sede, depto, ubic }.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim());
+        var parts = new[] { sede, local, depto, ubic }.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim());
         var s = string.Join(" / ", parts);
         return string.IsNullOrWhiteSpace(s) ? "Almacén TI" : s;
     }
@@ -193,7 +199,7 @@ public class ActivosService : IActivosService
     private static string? BuildAuditDescription(Snapshot a, Snapshot d)
     {
         var estadoCambio = Changed(a.Estado, d.Estado);
-        var ubicCambio = Changed(a.Sede, d.Sede) || Changed(a.Departamento, d.Departamento) || Changed(a.Ubicacion, d.Ubicacion);
+        var ubicCambio = Changed(a.Sede, d.Sede) || Changed(a.Local, d.Local) || Changed(a.Departamento, d.Departamento) || Changed(a.Ubicacion, d.Ubicacion);
         var respCambio = Changed(a.Responsable, d.Responsable);
         var obsCambio = Changed(a.Observaciones, d.Observaciones);
 
@@ -204,6 +210,9 @@ public class ActivosService : IActivosService
         if (Changed(a.Modelo, d.Modelo)) datosCambio.Add($"Modelo: {Show(a.Modelo)} → {Show(d.Modelo)}");
         if (Changed(a.NumeroSerie, d.NumeroSerie)) datosCambio.Add($"S/N: {Show(a.NumeroSerie)} → {Show(d.NumeroSerie)}");
         if (Changed(a.CodigoFactura, d.CodigoFactura)) datosCambio.Add($"Factura: {Show(a.CodigoFactura)} → {Show(d.CodigoFactura)}");
+        if (Changed(a.IpPrincipal, d.IpPrincipal)) datosCambio.Add($"IP Principal: {Show(a.IpPrincipal)} → {Show(d.IpPrincipal)}");
+        if (Changed(a.IpSecundaria, d.IpSecundaria)) datosCambio.Add($"IP Secundaria: {Show(a.IpSecundaria)} → {Show(d.IpSecundaria)}");
+        if (Changed(a.MacAddress, d.MacAddress)) datosCambio.Add($"MAC: {Show(a.MacAddress)} → {Show(d.MacAddress)}");
         if (a.FechaIngreso?.Date != d.FechaIngreso?.Date)
             datosCambio.Add($"Fecha ingreso: {(a.FechaIngreso.HasValue ? a.FechaIngreso.Value.ToString("dd/MM/yyyy") : "—")} → {(d.FechaIngreso.HasValue ? d.FechaIngreso.Value.ToString("dd/MM/yyyy") : "—")}");
         if (a.FechaBaja?.Date != d.FechaBaja?.Date)
@@ -250,7 +259,7 @@ public class ActivosService : IActivosService
         var sb = new StringBuilder($"{tag} {titulo}.");
         if (estadoCambio) sb.Append($"\nEstado: {Show(a.Estado)} → {Show(d.Estado)}");
         if (ubicCambio)
-            sb.Append($"\nUbicación: {FormatUbicacion(a.Sede, a.Departamento, a.Ubicacion)} → {FormatUbicacion(d.Sede, d.Departamento, d.Ubicacion)}");
+            sb.Append($"\nUbicación: {FormatUbicacion(a.Sede, a.Local, a.Departamento, a.Ubicacion)} → {FormatUbicacion(d.Sede, d.Local, d.Departamento, d.Ubicacion)}");
         if (respCambio) sb.Append($"\nResponsable: {Show(a.Responsable)} → {Show(d.Responsable)}");
         foreach (var linea in datosCambio) sb.Append($"\n{linea}");
         if (obsCambio && !string.IsNullOrWhiteSpace(d.Observaciones)) sb.Append($"\nObservación: {d.Observaciones!.Trim()}");

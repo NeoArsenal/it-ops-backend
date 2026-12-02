@@ -80,13 +80,24 @@ public class UbicacionesController : ControllerBase
 
         var ubicacion = new Ubicacion
         {
-            Sede = dto.Sede,
-            Departamento = dto.Departamento,
-            Area = dto.Area
+            Sede = dto.Sede.Trim(),
+            Local = string.IsNullOrWhiteSpace(dto.Local) ? "Principal" : dto.Local.Trim(),
+            Departamento = dto.Departamento.Trim(),
+            Area = dto.Area.Trim(),
+            CodigoEstacion = string.IsNullOrWhiteSpace(dto.CodigoEstacion) ? null : dto.CodigoEstacion.Trim()
         };
 
         var created = await _ubicacionesService.CreateAsync(ubicacion, userId);
         return Ok(created);
+    }
+
+    [Authorize]
+    [HttpPatch("{id:guid}")]
+    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateUbicacionDto dto)
+    {
+        var updated = await _ubicacionesService.UpdateAsync(id, dto);
+        if (updated == null) return NotFound(new { message = "Ubicación no encontrada" });
+        return Ok(updated);
     }
 
     [Authorize]

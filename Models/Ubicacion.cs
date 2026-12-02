@@ -14,6 +14,9 @@ public class Ubicacion
     [Column("sede")]
     public string Sede { get; set; } = string.Empty;
 
+    [Column("local")]
+    public string? Local { get; set; } = "Principal";
+
     [Required]
     [Column("departamento")]
     public string Departamento { get; set; } = string.Empty;
@@ -21,6 +24,9 @@ public class Ubicacion
     [Required]
     [Column("area")]
     public string Area { get; set; } = string.Empty;
+
+    [Column("codigoEstacion")]
+    public string? CodigoEstacion { get; set; }
 
     [Column("creadoPorId")]
     public Guid? CreadoPorId { get; set; }

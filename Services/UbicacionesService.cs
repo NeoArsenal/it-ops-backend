@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using it_ops_backend.Data;
+using it_ops_backend.DTOs;
 using it_ops_backend.Models;
 using it_ops_backend.Services.Interfaces;
 
@@ -51,9 +52,27 @@ public class UbicacionesService : IUbicacionesService
     public async Task<Ubicacion> CreateAsync(Ubicacion ubicacion, Guid? usuarioId)
     {
         ubicacion.CreadoPorId = usuarioId;
+        if (string.IsNullOrWhiteSpace(ubicacion.Local))
+            ubicacion.Local = "Principal";
         _context.Ubicaciones.Add(ubicacion);
         await _context.SaveChangesAsync();
         return ubicacion;
+    }
+
+    public async Task<Ubicacion?> UpdateAsync(Guid id, UpdateUbicacionDto dto)
+    {
+        var ubi = await _context.Ubicaciones.FindAsync(id);
+        if (ubi == null) return null;
+
+        if (!string.IsNullOrWhiteSpace(dto.Sede)) ubi.Sede = dto.Sede.Trim();
+        if (dto.Local != null) ubi.Local = string.IsNullOrWhiteSpace(dto.Local) ? "Principal" : dto.Local.Trim();
+        if (!string.IsNullOrWhiteSpace(dto.Departamento)) ubi.Departamento = dto.Departamento.Trim();
+        if (!string.IsNullOrWhiteSpace(dto.Area)) ubi.Area = dto.Area.Trim();
+        if (dto.CodigoEstacion != null) ubi.CodigoEstacion = dto.CodigoEstacion.Trim();
+        ubi.ActualizadoEn = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+        return ubi;
     }
 
     public async Task<bool> DeleteAsync(Guid id)
