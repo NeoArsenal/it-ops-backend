@@ -51,6 +51,7 @@ public interface IUbicacionesService
     Task<Ubicacion?> UpdateAsync(Guid id, UpdateUbicacionDto dto);
     Task<bool> DeleteAsync(Guid id);
     Task<int> DeleteGroupAsync(string sede, string? local = null, string? departamento = null);
+    Task<object> RenameGroupAsync(RenameUbicacionGroupDto dto);
 }
 
 public interface ISesionesService

@@ -92,6 +92,17 @@ public class UbicacionesController : ControllerBase
     }
 
     [Authorize]
+    [HttpPatch("renombrar")]
+    public async Task<IActionResult> RenameGroup([FromBody] RenameUbicacionGroupDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.Nivel) || string.IsNullOrWhiteSpace(dto.SedeActual))
+            return BadRequest(new { message = "El nivel y la sede actual son obligatorios." });
+
+        var result = await _ubicacionesService.RenameGroupAsync(dto);
+        return Ok(result);
+    }
+
+    [Authorize]
     [HttpPatch("{id:guid}")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateUbicacionDto dto)
     {

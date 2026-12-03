@@ -166,6 +166,22 @@ public class UpdateUbicacionDto
     public string? CodigoEstacion { get; set; }
 }
 
+public class RenameUbicacionGroupDto
+{
+    // "SEDE" | "LOCAL" | "DEPARTAMENTO" | "ESTACION"
+    public string Nivel { get; set; } = string.Empty;
+    public string SedeActual { get; set; } = string.Empty;
+    public string? LocalActual { get; set; }
+    public string? DepartamentoActual { get; set; }
+    public string? EstacionActual { get; set; }
+
+    public string? NuevaSede { get; set; }
+    public string? NuevoLocal { get; set; }
+    public string? NuevoDepartamento { get; set; }
+    public string? NuevaEstacion { get; set; }
+    public string? NuevoCodigoEstacion { get; set; }
+}
+
 public class CreateEstacionSesionDto
 {
     public Guid? UbicacionId { get; set; }
