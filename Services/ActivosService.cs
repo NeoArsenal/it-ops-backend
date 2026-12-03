@@ -227,11 +227,19 @@ public class ActivosService : IActivosService
 
         if (estadoCambio && nuevoEstado == "REPARACION")
         {
-            tag = "[TALLER]"; titulo = "Equipo ingresado a taller por falla";
+            tag = "[SISTEMAS]"; titulo = "Equipo ingresado al Área de Sistemas para revisión técnica";
         }
-        else if (estadoCambio && nuevoEstado == "OPERATIVO" && string.Equals(a.Estado, "REPARACION", StringComparison.OrdinalIgnoreCase))
+        else if (estadoCambio && nuevoEstado == "TALLER_EXTERNO")
         {
-            tag = "[REPARADO]"; titulo = "Equipo reparado y devuelto a operación";
+            tag = "[TALLER EXTERNO]"; titulo = "Equipo derivado a taller externo / proveedor especializado";
+        }
+        else if (estadoCambio && (nuevoEstado == "OPERATIVO" || nuevoEstado == "DISPONIBLE") &&
+                 (string.Equals(a.Estado, "REPARACION", StringComparison.OrdinalIgnoreCase) ||
+                  string.Equals(a.Estado, "TALLER_EXTERNO", StringComparison.OrdinalIgnoreCase)))
+        {
+            tag = "[REPARADO]"; titulo = nuevoEstado == "OPERATIVO"
+                ? "Equipo reparado y devuelto a operación"
+                : "Equipo reparado y guardado en Almacén TI";
         }
         else if (estadoCambio && nuevoEstado == "BAJA")
         {
