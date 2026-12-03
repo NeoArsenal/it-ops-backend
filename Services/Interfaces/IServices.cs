@@ -44,9 +44,9 @@ public interface IActivosService
 public interface IUbicacionesService
 {
     Task<List<Ubicacion>> GetAllAsync();
-    Task<List<string>> GetSedesAsync();
-    Task<List<string>> GetDepartamentosPorSedeAsync(string sede);
-    Task<List<string>> GetAreasAsync(string sede, string departamento);
+    Task<List<string>> GetSedesAsync(bool soloPublicas = false);
+    Task<List<string>> GetDepartamentosPorSedeAsync(string sede, bool soloPublicas = false);
+    Task<List<string>> GetAreasAsync(string sede, string departamento, bool soloPublicas = false);
     Task<Ubicacion> CreateAsync(Ubicacion ubicacion, Guid? usuarioId);
     Task<Ubicacion?> UpdateAsync(Guid id, UpdateUbicacionDto dto);
     Task<bool> DeleteAsync(Guid id);

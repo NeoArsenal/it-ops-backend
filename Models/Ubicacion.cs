@@ -28,6 +28,9 @@ public class Ubicacion
     [Column("codigoEstacion")]
     public string? CodigoEstacion { get; set; }
 
+    [Column("soloTI")]
+    public bool SoloTI { get; set; } = false;
+
     [Column("creadoPorId")]
     public Guid? CreadoPorId { get; set; }
 

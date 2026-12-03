@@ -324,6 +324,7 @@ using (var scope = app.Services.CreateScope())
             ALTER TABLE activos ADD COLUMN IF NOT EXISTS ""macAddress"" VARCHAR(50);
             ALTER TABLE ubicaciones ADD COLUMN IF NOT EXISTS local VARCHAR(100) DEFAULT 'Principal';
             ALTER TABLE ubicaciones ADD COLUMN IF NOT EXISTS ""codigoEstacion"" VARCHAR(30);
+            ALTER TABLE ubicaciones ADD COLUMN IF NOT EXISTS ""soloTI"" BOOLEAN NOT NULL DEFAULT FALSE;
             UPDATE activos SET ""fechaIngreso"" = ""fechaRegistro"" WHERE ""fechaIngreso"" IS NULL;
             UPDATE ubicaciones SET local = 'Principal' WHERE local IS NULL OR local = '';
             CREATE TABLE IF NOT EXISTS estacion_sesiones (

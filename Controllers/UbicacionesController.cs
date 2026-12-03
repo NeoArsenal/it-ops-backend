@@ -27,45 +27,45 @@ public class UbicacionesController : ControllerBase
     }
 
     [HttpGet("sedes")]
-    public async Task<IActionResult> GetSedes()
+    public async Task<IActionResult> GetSedes([FromQuery] bool soloPublicas = false)
     {
-        var sedes = await _ubicacionesService.GetSedesAsync();
+        var sedes = await _ubicacionesService.GetSedesAsync(soloPublicas);
         return Ok(sedes);
     }
 
     [HttpGet("departamentos")]
-    public async Task<IActionResult> GetDepartamentos([FromQuery] string? sede)
+    public async Task<IActionResult> GetDepartamentos([FromQuery] string? sede, [FromQuery] bool soloPublicas = false)
     {
         if (string.IsNullOrWhiteSpace(sede)) return Ok(new List<string>());
-        var depts = await _ubicacionesService.GetDepartamentosPorSedeAsync(sede);
+        var depts = await _ubicacionesService.GetDepartamentosPorSedeAsync(sede, soloPublicas);
         return Ok(depts);
     }
 
     [HttpGet("sedes/{sede}/departamentos")]
-    public async Task<IActionResult> GetDepartamentosRoute(string sede)
+    public async Task<IActionResult> GetDepartamentosRoute(string sede, [FromQuery] bool soloPublicas = false)
     {
         if (string.IsNullOrWhiteSpace(sede)) return Ok(new List<string>());
-        var depts = await _ubicacionesService.GetDepartamentosPorSedeAsync(sede);
+        var depts = await _ubicacionesService.GetDepartamentosPorSedeAsync(sede, soloPublicas);
         return Ok(depts);
     }
 
     [HttpGet("areas")]
-    public async Task<IActionResult> GetAreas([FromQuery] string? sede, [FromQuery] string? departamento)
+    public async Task<IActionResult> GetAreas([FromQuery] string? sede, [FromQuery] string? departamento, [FromQuery] bool soloPublicas = false)
     {
         if (string.IsNullOrWhiteSpace(sede) || string.IsNullOrWhiteSpace(departamento)) 
             return Ok(new List<string>());
 
-        var areas = await _ubicacionesService.GetAreasAsync(sede, departamento);
+        var areas = await _ubicacionesService.GetAreasAsync(sede, departamento, soloPublicas);
         return Ok(areas);
     }
 
     [HttpGet("sedes/{sede}/departamentos/{departamento}/areas")]
-    public async Task<IActionResult> GetAreasRoute(string sede, string departamento)
+    public async Task<IActionResult> GetAreasRoute(string sede, string departamento, [FromQuery] bool soloPublicas = false)
     {
         if (string.IsNullOrWhiteSpace(sede) || string.IsNullOrWhiteSpace(departamento)) 
             return Ok(new List<string>());
 
-        var areas = await _ubicacionesService.GetAreasAsync(sede, departamento);
+        var areas = await _ubicacionesService.GetAreasAsync(sede, departamento, soloPublicas);
         return Ok(areas);
     }
 
@@ -84,7 +84,8 @@ public class UbicacionesController : ControllerBase
             Local = string.IsNullOrWhiteSpace(dto.Local) ? "Principal" : dto.Local.Trim(),
             Departamento = dto.Departamento.Trim(),
             Area = dto.Area.Trim(),
-            CodigoEstacion = string.IsNullOrWhiteSpace(dto.CodigoEstacion) ? null : dto.CodigoEstacion.Trim()
+            CodigoEstacion = string.IsNullOrWhiteSpace(dto.CodigoEstacion) ? null : dto.CodigoEstacion.Trim(),
+            SoloTI = dto.SoloTI ?? false
         };
 
         var created = await _ubicacionesService.CreateAsync(ubicacion, userId);

@@ -23,27 +23,33 @@ public class UbicacionesService : IUbicacionesService
             .ToListAsync();
     }
 
-    public async Task<List<string>> GetSedesAsync()
+    public async Task<List<string>> GetSedesAsync(bool soloPublicas = false)
     {
-        return await _context.Ubicaciones
+        var query = _context.Ubicaciones.AsQueryable();
+        if (soloPublicas) query = query.Where(u => !u.SoloTI);
+        return await query
             .Select(u => u.Sede)
             .Distinct()
             .ToListAsync();
     }
 
-    public async Task<List<string>> GetDepartamentosPorSedeAsync(string sede)
+    public async Task<List<string>> GetDepartamentosPorSedeAsync(string sede, bool soloPublicas = false)
     {
-        return await _context.Ubicaciones
-            .Where(u => u.Sede.ToLower() == sede.ToLower())
+        var query = _context.Ubicaciones
+            .Where(u => u.Sede.ToLower() == sede.ToLower());
+        if (soloPublicas) query = query.Where(u => !u.SoloTI);
+        return await query
             .Select(u => u.Departamento)
             .Distinct()
             .ToListAsync();
     }
 
-    public async Task<List<string>> GetAreasAsync(string sede, string departamento)
+    public async Task<List<string>> GetAreasAsync(string sede, string departamento, bool soloPublicas = false)
     {
-        return await _context.Ubicaciones
-            .Where(u => u.Sede.ToLower() == sede.ToLower() && u.Departamento.ToLower() == departamento.ToLower())
+        var query = _context.Ubicaciones
+            .Where(u => u.Sede.ToLower() == sede.ToLower() && u.Departamento.ToLower() == departamento.ToLower());
+        if (soloPublicas) query = query.Where(u => !u.SoloTI);
+        return await query
             .Select(u => u.Area)
             .Distinct()
             .ToListAsync();
@@ -69,6 +75,7 @@ public class UbicacionesService : IUbicacionesService
         if (!string.IsNullOrWhiteSpace(dto.Departamento)) ubi.Departamento = dto.Departamento.Trim();
         if (!string.IsNullOrWhiteSpace(dto.Area)) ubi.Area = dto.Area.Trim();
         if (dto.CodigoEstacion != null) ubi.CodigoEstacion = dto.CodigoEstacion.Trim();
+        if (dto.SoloTI.HasValue) ubi.SoloTI = dto.SoloTI.Value;
         ubi.ActualizadoEn = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
@@ -159,6 +166,8 @@ public class UbicacionesService : IUbicacionesService
             if (!string.IsNullOrWhiteSpace(dto.NuevaEstacion)) u.Area = dto.NuevaEstacion.Trim();
             if (dto.NuevoCodigoEstacion != null && nivel == "ESTACION")
                 u.CodigoEstacion = string.IsNullOrWhiteSpace(dto.NuevoCodigoEstacion) ? null : dto.NuevoCodigoEstacion.Trim();
+            if (dto.NuevoSoloTI.HasValue && nivel == "ESTACION")
+                u.SoloTI = dto.NuevoSoloTI.Value;
             u.ActualizadoEn = DateTime.UtcNow;
         }
 

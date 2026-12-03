@@ -155,6 +155,7 @@ public class CreateUbicacionDto
     public string Departamento { get; set; } = string.Empty;
     public string Area { get; set; } = string.Empty;
     public string? CodigoEstacion { get; set; }
+    public bool? SoloTI { get; set; } = false;
 }
 
 public class UpdateUbicacionDto
@@ -164,6 +165,7 @@ public class UpdateUbicacionDto
     public string? Departamento { get; set; }
     public string? Area { get; set; }
     public string? CodigoEstacion { get; set; }
+    public bool? SoloTI { get; set; }
 }
 
 public class RenameUbicacionGroupDto
@@ -180,6 +182,7 @@ public class RenameUbicacionGroupDto
     public string? NuevoDepartamento { get; set; }
     public string? NuevaEstacion { get; set; }
     public string? NuevoCodigoEstacion { get; set; }
+    public bool? NuevoSoloTI { get; set; }
 }
 
 public class CreateEstacionSesionDto
